@@ -212,6 +212,18 @@
           const fixNumbers = (text, target) => {
             let fixed = text;
             
+            // ★追加：iPhone(iOS)特有の時刻フォーマット (例: 2:30) を中国語の表現に変換
+            fixed = fixed.replace(/(\d+):30/g, (match, p1) => {
+              if (target.includes('点半')) return p1 + '点半';
+              return p1 + '点三十';
+            });
+            fixed = fixed.replace(/(\d+):00/g, '$1点');
+            fixed = fixed.replace(/(\d+):(\d+)/g, (match, p1, p2) => {
+              if (p2 === '15' && target.includes('一刻')) return p1 + '点一刻';
+              if (p2 === '45' && target.includes('三刻')) return p1 + '点三刻';
+              return p1 + '点' + p2 + (target.includes('分') ? '分' : '');
+            });
+
             // 2桁の数字の処理（よくある時刻や年齢など）
             const map2 = {
               '10': '十', '11': '十一', '12': '十二', '13': '十三', '14': '十四', '15': '十五', '16': '十六', '17': '十七', '18': '十八', '19': '十九',
